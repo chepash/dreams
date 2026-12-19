@@ -42,6 +42,9 @@ A press while the text is still appearing shows the whole page, the next one tur
 | D                   | debug overlay            |
 | Esc                 | back to the list         |
 
+Moving the mouse shows a faint arrow at the bottom edge; a click on it opens the control bar, which
+hides again soon after the mouse leaves it.
+
 | Touch           | Action                      |
 | --------------- | --------------------------- |
 | Swipe left      | finish or turn the page     |

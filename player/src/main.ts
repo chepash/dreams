@@ -10,7 +10,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const params = new URLSearchParams(location.search);
 
 const menu = $("menu"), list = $("dream-list"), stage = $("stage"), canvas = $<HTMLCanvasElement>("view");
-const controls = $("controls"), status = $("status");
+const controls = $("controls"), openControls = $("open-controls"), status = $("status");
 const loading = $("loading"), loadingBar = $("loading-bar"), loadingText = $("loading-text");
 const seek = $<HTMLInputElement>("seek"), time = $("time");
 const debugBox = $<HTMLInputElement>("debug");
@@ -291,7 +291,7 @@ async function buildMenu(): Promise<void> {
 // --- input ---------------------------------------------------------------------------------------
 // With a mouse the whole stage turns the page, black bars included.
 stage.addEventListener("click", (e) => {
-  if (controls.contains(e.target as Node) || !session) return;
+  if (controls.contains(e.target as Node) || openControls.contains(e.target as Node) || !session) return;
   const { clock, renderer } = session;
   if (!touch || clock.ended || clock.waiting && renderer.onPrompt(e.clientX, e.clientY)) press();
   else renderer.nudgePrompt();
@@ -328,15 +328,27 @@ let hideTimer = 0;
 function showControls(ms: number): void {
   controls.classList.add("visible");
   clearTimeout(hideTimer);
-  hideTimer = window.setTimeout(hideControls, ms);
+  hideTimer = window.setTimeout(() => {
+    // With a mouse they stay while it is over them or drags the progress bar.
+    if (!touch && controls.matches(":hover, :active")) showControls(ms); else hideControls();
+  }, ms);
 }
 function hideControls(): void {
   clearTimeout(hideTimer);
   controls.classList.remove("visible");
 }
 
+/** With a mouse: moving it only hints at the controls with a faint arrow, a click on the arrow opens them. */
+let hintTimer = 0;
+function hintControls(): void {
+  openControls.classList.add("visible");
+  clearTimeout(hintTimer);
+  hintTimer = window.setTimeout(() => openControls.classList.remove("visible"), 1500);
+}
+openControls.onclick = () => showControls(2500);
+
 let swipeFrom: { x: number; y: number } | null = null;
-stage.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") showControls(2500); });
+stage.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") hintControls(); });
 stage.addEventListener("pointerdown", (e) => {
   if (e.pointerType === "mouse") return;
   const onControls = controls.contains(e.target as Node);
