@@ -119,7 +119,10 @@ export class Renderer {
 
   private drawLayer(layer: Layer, t: number, base: DOMMatrix): void {
     const img = layer.texture ? this.assets.textures.get(layer.texture) : undefined;
-    if (!img) return;
+    // No texture but a crop: the game draws the rect plain white (dr_32 BG_White). Without a crop it
+    // is an animation template, never drawn.
+    const plain = !layer.texture && layer.uv[2] > 0 && layer.uv[3] > 0;
+    if (!img && !plain) return;
     const tr = layer.tracks;
     const on = <T>(track: { curve: Curve<T> | null; disabled: boolean } | undefined) =>
       track && !track.disabled ? track.curve : null;
@@ -142,7 +145,8 @@ export class Renderer {
     ctx.globalCompositeOperation = layer.blend === 1 ? "lighter" : "source-over";
     // A zero-size crop is one texel stretched over the rect: a flat colour (BG_White layers).
     const sw = su > 0 ? su : 1, sh = sv > 0 ? sv : 1;
-    ctx.drawImage(img, Math.min(u, img.width - sw), Math.min(v, img.height - sh), sw, sh, -w / 2, -h / 2, w, h);
+    if (!img) { ctx.fillStyle = "#fff"; ctx.fillRect(-w / 2, -h / 2, w, h); }
+    else ctx.drawImage(img, Math.min(u, img.width - sw), Math.min(v, img.height - sh), sw, sh, -w / 2, -h / 2, w, h);
     ctx.globalCompositeOperation = "source-over";
     this.setBlur(0, 1);
   }
