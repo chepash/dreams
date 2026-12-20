@@ -37,6 +37,7 @@ A press while the text is still appearing shows the whole page, the next one tur
 | Space, Enter, click | finish or turn the page  |
 | ← / →               | previous / next page     |
 | Shift+← / Shift+→   | 5 seconds back / forward |
+| ↑ / ↓               | show / hide the control bar |
 | F                   | fullscreen               |
 | G                   | screen filter on/off     |
 | D                   | debug overlay            |

@@ -312,6 +312,8 @@ document.addEventListener("keydown", (e) => {
     case "Space": case "Enter": case "NumpadEnter": press(); break;
     case "ArrowRight": jump(() => e.shiftKey ? clock.seek(clock.pos + 5) : clock.stepPage(1)); break;
     case "ArrowLeft": jump(() => e.shiftKey ? clock.seek(clock.pos - 5) : clock.stepPage(-1)); break;
+    case "ArrowUp": showControls(5000); break;
+    case "ArrowDown": hideControls(); break;
     case "KeyD": debugBox.checked = !debugBox.checked; debugBox.onchange?.(new Event("change")); break;
     case "KeyF": $("fullscreen").click(); break;
     case "KeyG":
